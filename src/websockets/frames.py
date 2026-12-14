@@ -310,7 +310,10 @@ class Frame:
         elif length == 127:
             data = yield from read_exact(8)
             (length,) = struct.unpack("!Q", data)
-        if max_size is not None and length > max_size:
+        if opcode in CTRL_OPCODES:
+            if length > 125:
+                raise ProtocolError("control frame too long")
+        elif max_size is not None and length > max_size:
             raise PayloadTooBig(length, max_size)
         if mask:
             mask_bytes = yield from read_exact(4)
